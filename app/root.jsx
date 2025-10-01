@@ -14,6 +14,7 @@ import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
+import {IterableProvider} from './components/IterableProvider';
 
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
@@ -85,6 +86,11 @@ export async function loader(args) {
       // localize the privacy banner
       country: args.context.storefront.i18n.country,
       language: args.context.storefront.i18n.language,
+    },
+    iterable: {
+      apiKey: env.ITERABLE_API_KEY,
+      email: env.ITERABLE_EMAIL,
+      jwtSecret: env.ITERABLE_JWT_SECRET,
     },
   };
 }
@@ -164,7 +170,13 @@ export function Layout({children}) {
             shop={data.shop}
             consent={data.consent}
           >
-            <PageLayout {...data}>{children}</PageLayout>
+            <IterableProvider
+              apiKey={data.iterable.apiKey}
+              email={data.iterable.email}
+              jwtSecret={data.iterable.jwtSecret}
+            >
+              <PageLayout {...data}>{children}</PageLayout>
+            </IterableProvider>
           </Analytics.Provider>
         ) : (
           children
