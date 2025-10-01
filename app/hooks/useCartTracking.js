@@ -4,6 +4,7 @@
  */
 
 import {useEffect, useRef} from 'react';
+import {useFetcher} from 'react-router';
 import {useIterable} from '~/components/IterableProvider';
 
 /**
@@ -43,40 +44,72 @@ export function useCartTracking(cart, options = {}) {
 }
 
 /**
- * Hook to track cart attributes for campaign/template tracking
- * @param {Object} cart - Cart data from Hydrogen
+ * Hook to update cart attributes for campaign/template tracking
+ * Uses hidden attributes (prefixed with _) as per Shopify docs
  * @param {Object} urlParams - URL parameters from IterableProvider
  */
-export function useCartAttributes(cart, urlParams) {
+export function useCartAttributes(urlParams) {
   const {isInitialized} = useIterable();
+  const fetcher = useFetcher();
+  const hasUpdatedRef = useRef(false);
+
+  // Monitor fetcher response and log cart attributes
+  useEffect(() => {
+    if (fetcher.data?.cart?.attributes) {
+      console.log('📋 Current cart attributes:', fetcher.data.cart.attributes);
+      
+      // Filter and log Iterable-specific attributes
+      const iterableAttrs = fetcher.data.cart.attributes.filter(
+        (attr) => attr.key.startsWith('_iterable_')
+      );
+      
+      if (iterableAttrs.length > 0) {
+        console.log('🎯 Iterable tracking attributes:', iterableAttrs);
+      }
+    }
+  }, [fetcher.data]);
 
   useEffect(() => {
-    if (!isInitialized || !cart || !urlParams) {
+    if (!isInitialized || !urlParams || hasUpdatedRef.current) {
       return;
     }
 
-    // Add campaign and template IDs to cart attributes
-    const attributes = {};
+    // Build attributes array for hidden Iterable tracking fields
+    const attributes = [];
     
     if (urlParams.campaignId) {
-      attributes.iterable_campaign_id = urlParams.campaignId;
+      attributes.push({
+        key: '_iterable_campaign_id',
+        value: urlParams.campaignId,
+      });
     }
     
     if (urlParams.templateId) {
-      attributes.iterable_template_id = urlParams.templateId;
-    }
-
-    if (urlParams.userId) {
-      attributes.iterable_user_id = urlParams.userId;
+      attributes.push({
+        key: '_iterable_template_id', 
+        value: urlParams.templateId,
+      });
     }
 
     // Only update if we have attributes to set
-    if (Object.keys(attributes).length > 0) {
-      console.log('📊 Setting cart attributes:', attributes);
+    if (attributes.length > 0) {
+      console.log('📊 Setting hidden cart attributes:', attributes);
       
-      // Note: In a real implementation, you would call the cart update API
-      // to set these attributes. For now, we'll just log them.
-      // cart.updateAttributes(attributes);
+      // Use fetcher to submit via CartForm API
+      // This properly serializes the data for CartForm.getFormInput()
+      fetcher.submit(
+        {
+          cartAction: 'AttributesUpdateInput',
+          attributes: JSON.stringify(attributes),
+        },
+        {
+          method: 'POST',
+          action: '/cart',
+        }
+      );
+      
+      hasUpdatedRef.current = true;
+      console.log('✅ Cart attributes update submitted');
     }
-  }, [cart, urlParams, isInitialized]);
+  }, [urlParams, isInitialized, fetcher]);
 }

@@ -22,6 +22,16 @@ export async function action({request, context}) {
   const {cart} = context;
 
   const formData = await request.formData();
+  
+  // Check if this is a manual cart attribute update (not from CartForm)
+  const cartAction = formData.get('cartAction');
+  if (cartAction === 'AttributesUpdateInput') {
+    const attributesJson = formData.get('attributes');
+    const attributes = attributesJson ? JSON.parse(attributesJson) : [];
+    const result = await cart.updateAttributes(attributes);
+    const headers = cart.setCartId(result.cart.id);
+    return data(result, {status: 200, headers});
+  }
 
   const {action, inputs} = CartForm.getFormInput(formData);
 

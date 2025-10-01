@@ -59,29 +59,14 @@ export function IterableProvider({children, apiKey, email, jwtSecret}) {
       const {trackCartUpdate: trackCart} = await import(
         '~/lib/iterable-sdk.js'
       );
-      await trackCart(cartData, urlParams?.campaignId, urlParams?.templateId);
-    } catch (error) {
-      console.error('Failed to track cart update:', error);
-    }
-  };
-
-  const trackPurchase = async (orderData) => {
-    if (!iterableSDK) {
-      console.warn('Iterable SDK not initialized, skipping purchase tracking');
-      return;
-    }
-
-    try {
-      const {trackPurchase: trackPurchaseEvent} = await import(
-        '~/lib/iterable-sdk.js'
-      );
-      await trackPurchaseEvent(
-        orderData,
+      // Pass campaign and template IDs from URL params
+      await trackCart(
+        cartData,
         urlParams?.campaignId,
         urlParams?.templateId,
       );
     } catch (error) {
-      console.error('Failed to track purchase:', error);
+      console.error('Failed to track cart update:', error);
     }
   };
 
@@ -92,7 +77,6 @@ export function IterableProvider({children, apiKey, email, jwtSecret}) {
         isInitialized,
         urlParams,
         trackCartUpdate,
-        trackPurchase,
       }}
     >
       {children}

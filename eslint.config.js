@@ -72,7 +72,7 @@ export default [
       'no-console': [
         'warn',
         {
-          allow: ['warn', 'error'],
+          allow: ['log', 'warn', 'error'],
         },
       ],
       'no-use-before-define': 'off',
