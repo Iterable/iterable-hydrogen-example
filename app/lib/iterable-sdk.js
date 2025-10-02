@@ -108,35 +108,36 @@ export function getIterableSDK() {
  * the SDK as the customer before tracking their cart.
  *
  * @param {Object} cartData - Cart data from Shopify
+ * @param {string} customerEmail - Customer email from authenticated session
  * @param {string} campaignId - Iterable campaign ID from URL params
  * @param {string} templateId - Iterable template ID from URL params
  */
-export async function trackCartUpdate(cartData, campaignId, templateId) {
+export async function trackCartUpdate(
+  cartData,
+  customerEmail,
+  campaignId,
+  templateId,
+) {
   try {
     const sdk = getIterableSDK();
 
-    // Get customer email from cart buyer identity
-    const customerEmail = cartData?.buyerIdentity?.customer?.email;
-    const customerId = cartData?.buyerIdentity?.customer?.id;
-
-    // Customer email is required - skip tracking for guest carts
+    // Customer email is REQUIRED - skip if not present
     if (!customerEmail) {
       console.log(
-        '⏭️  Skipping cart update tracking - no customer email (guest cart)',
+        '⏭️  Skipping cart update - no customer email (user not logged in)',
       );
       return;
     }
 
     console.log('📦 Tracking cart update with Iterable...', {
-      lineCount: cartData?.lines?.nodes?.length || 0,
       customerEmail,
-      customerId: customerId || 'none',
+      lineCount: cartData?.lines?.nodes?.length || 0,
       campaignId: campaignId || 'none',
       templateId: templateId || 'none',
     });
 
-    // Switch SDK to customer's context - this generates a JWT for the customer
-    console.log('🔄 Switching SDK context to customer:', customerEmail);
+    // Set customer email in SDK (this generates JWT and authenticates)
+    console.log('🔄 Setting customer email in SDK:', customerEmail);
     await sdk.setEmail(customerEmail);
 
     // Transform cart data to Iterable commerce items format
@@ -178,26 +179,32 @@ export async function trackCartUpdate(cartData, campaignId, templateId) {
     // SDK automatically adds user context from setEmail above
     const payload = {
       items: cartItems,
-      user: {
-        dataFields: {
-          // Add campaign and template IDs to user profile
-          ...(campaignId && {campaignId}),
-          ...(templateId && {templateId}),
-        },
-      },
     };
+    
+    // Add campaign/template IDs to user dataFields if present
+    if (campaignId || templateId) {
+      payload.user = {
+        dataFields: {},
+      };
+      
+      if (campaignId) {
+        payload.user.dataFields.campaignId = parseInt(campaignId, 10);
+      }
+      
+      if (templateId) {
+        payload.user.dataFields.templateId = parseInt(templateId, 10);
+      }
+      
+      console.log('📊 Adding attribution to user profile:', {
+        campaignId: payload.user.dataFields.campaignId || 'none',
+        templateId: payload.user.dataFields.templateId || 'none',
+      });
+    }
 
     console.log('🚀 Sending cart update to Iterable:', {
       itemCount: cartItems.length,
       customerEmail,
-      campaignId: campaignId || 'none',
-      templateId: templateId || 'none',
-      items: cartItems.map((i) => ({
-        id: i.id,
-        name: i.name,
-        quantity: i.quantity,
-        price: i.price,
-      })),
+      userDataFields: payload.user?.dataFields || 'none',
     });
 
     // Call Iterable updateCart API directly

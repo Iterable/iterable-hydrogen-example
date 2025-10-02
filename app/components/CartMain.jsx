@@ -16,14 +16,14 @@ export function CartMain({layout, cart: originalCart}) {
   // so the user immediately sees feedback when they modify the cart.
   const cart = useOptimisticCart(originalCart);
 
-  // Get URL parameters for tracking
-  const {urlParams} = useIterable();
+  // Get customer email from Iterable context
+  const {customerEmail} = useIterable();
 
   // Track cart updates with Iterable
-  useCartTracking(cart);
+  useCartTracking(cart, customerEmail);
 
   // Set cart attributes for campaign/template tracking
-  useCartAttributes(urlParams);
+  useCartAttributes();
 
   const linesCount = Boolean(cart?.lines?.nodes?.length || 0);
   const withDiscount =

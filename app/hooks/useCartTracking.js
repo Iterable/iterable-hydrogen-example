@@ -7,12 +7,14 @@ import {useEffect, useRef} from 'react';
 import {useFetcher} from 'react-router';
 import {useIterable} from '~/components/IterableProvider';
 
+
 /**
  * Hook to track cart updates with Iterable
  * @param {Object} cart - Cart data from Hydrogen
+ * @param {string} customerEmail - Customer email from authenticated session
  * @param {Object} options - Tracking options
  */
-export function useCartTracking(cart, options = {}) {
+export function useCartTracking(cart, customerEmail, options = {}) {
   const {trackCartUpdate, isInitialized} = useIterable();
   const previousCartRef = useRef(null);
   const {debounceMs = 1000} = options;
@@ -30,13 +32,13 @@ export function useCartTracking(cart, options = {}) {
 
       if (cartChanged) {
         console.log('🛒 Cart changed, tracking with Iterable...');
-        trackCartUpdate(cart);
+        trackCartUpdate(cart, customerEmail);
         previousCartRef.current = cart;
       }
     }, debounceMs);
 
     return () => clearTimeout(timeoutId);
-  }, [cart, trackCartUpdate, isInitialized, debounceMs]);
+  }, [cart, customerEmail, trackCartUpdate, isInitialized, debounceMs]);
 
   return {
     isTrackingEnabled: isInitialized,
@@ -46,10 +48,9 @@ export function useCartTracking(cart, options = {}) {
 /**
  * Hook to update cart attributes for campaign/template tracking
  * Uses hidden attributes (prefixed with _) as per Shopify docs
- * @param {Object} urlParams - URL parameters from IterableProvider
  */
-export function useCartAttributes(urlParams) {
-  const {isInitialized} = useIterable();
+export function useCartAttributes() {
+  const {isInitialized, campaignId, templateId} = useIterable();
   const fetcher = useFetcher();
   const hasUpdatedRef = useRef(false);
 
@@ -70,24 +71,24 @@ export function useCartAttributes(urlParams) {
   }, [fetcher.data]);
 
   useEffect(() => {
-    if (!isInitialized || !urlParams || hasUpdatedRef.current) {
+    if (!isInitialized || hasUpdatedRef.current) {
       return;
     }
 
     // Build attributes array for hidden Iterable tracking fields
     const attributes = [];
     
-    if (urlParams.campaignId) {
+    if (campaignId) {
       attributes.push({
         key: '_iterable_campaign_id',
-        value: urlParams.campaignId,
+        value: campaignId,
       });
     }
     
-    if (urlParams.templateId) {
+    if (templateId) {
       attributes.push({
         key: '_iterable_template_id', 
-        value: urlParams.templateId,
+        value: templateId,
       });
     }
 
@@ -111,5 +112,5 @@ export function useCartAttributes(urlParams) {
       hasUpdatedRef.current = true;
       console.log('✅ Cart attributes update submitted');
     }
-  }, [urlParams, isInitialized, fetcher]);
+  }, [campaignId, templateId, isInitialized, fetcher]);
 }

@@ -11,6 +11,7 @@ import {
 } from 'react-router';
 import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -137,9 +138,25 @@ function loadDeferredData({context}) {
       console.error(error);
       return null;
     });
+    
+  // Get customer email if logged in (reuse existing query)
+  const customerEmail = customerAccount.isLoggedIn().then(async (loggedIn) => {
+    if (loggedIn) {
+      try {
+        const {data} = await customerAccount.query(CUSTOMER_DETAILS_QUERY);
+        return data?.customer?.emailAddress?.emailAddress || null;
+      } catch (error) {
+        console.error('Failed to fetch customer email:', error);
+        return null;
+      }
+    }
+    return null;
+  }).catch(() => null);
+    
   return {
     cart: cart.get(),
     isLoggedIn: customerAccount.isLoggedIn(),
+    customerEmail,
     footer,
   };
 }
@@ -172,6 +189,7 @@ export function Layout({children}) {
             <IterableProvider
               apiKey={data.iterable.apiKey}
               jwtSecret={data.iterable.jwtSecret}
+              customerEmailPromise={data.customerEmail}
             >
               <PageLayout {...data}>{children}</PageLayout>
             </IterableProvider>
