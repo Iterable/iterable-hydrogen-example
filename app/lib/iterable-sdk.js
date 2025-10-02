@@ -178,34 +178,16 @@ export async function trackCartUpdate(
     // Prepare payload with user data fields for campaign/template attribution
     // SDK automatically adds user context from setEmail above
     const payload = {
+      user: {
+        dataFields: {
+          campaignId: campaignId ? parseInt(campaignId, 10) : undefined,
+          templateId: templateId ? parseInt(templateId, 10) : undefined,
+        },
+      },
       items: cartItems,
     };
-    
-    // Add campaign/template IDs to user dataFields if present
-    if (campaignId || templateId) {
-      payload.user = {
-        dataFields: {},
-      };
-      
-      if (campaignId) {
-        payload.user.dataFields.campaignId = parseInt(campaignId, 10);
-      }
-      
-      if (templateId) {
-        payload.user.dataFields.templateId = parseInt(templateId, 10);
-      }
-      
-      console.log('📊 Adding attribution to user profile:', {
-        campaignId: payload.user.dataFields.campaignId || 'none',
-        templateId: payload.user.dataFields.templateId || 'none',
-      });
-    }
 
-    console.log('🚀 Sending cart update to Iterable:', {
-      itemCount: cartItems.length,
-      customerEmail,
-      userDataFields: payload.user?.dataFields || 'none',
-    });
+    console.log('🚀 Sending cart update to Iterable:', payload);
 
     // Call Iterable updateCart API directly
     const result = await updateCart(payload);
