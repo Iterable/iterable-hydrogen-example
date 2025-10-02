@@ -8,7 +8,7 @@ const IterableContext = createContext();
  * Component to initialize Iterable SDK
  * Place this in your app root or layout component
  */
-export function IterableProvider({children, apiKey, email, jwtSecret}) {
+export function IterableProvider({children, apiKey, jwtSecret}) {
   const [iterableSDK, setIterableSDK] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [urlParams, setUrlParams] = useState(null);
@@ -35,7 +35,7 @@ export function IterableProvider({children, apiKey, email, jwtSecret}) {
         }
 
         // Initialize the SDK with the provided API key, email, and JWT secret
-        const sdk = await initializeIterableSDK(apiKey, email, jwtSecret);
+        const sdk = await initializeIterableSDK(apiKey, jwtSecret);
         setIterableSDK(sdk);
         setIsInitialized(true);
 
@@ -47,7 +47,7 @@ export function IterableProvider({children, apiKey, email, jwtSecret}) {
     };
 
     initSDK();
-  }, [apiKey, email, jwtSecret]);
+  }, [apiKey, jwtSecret]);
 
   const trackCartUpdate = async (cartData) => {
     if (!iterableSDK) {

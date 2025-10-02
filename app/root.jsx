@@ -89,7 +89,6 @@ export async function loader(args) {
     },
     iterable: {
       apiKey: env.ITERABLE_API_KEY,
-      email: env.ITERABLE_EMAIL,
       jwtSecret: env.ITERABLE_JWT_SECRET,
     },
   };
@@ -172,7 +171,6 @@ export function Layout({children}) {
           >
             <IterableProvider
               apiKey={data.iterable.apiKey}
-              email={data.iterable.email}
               jwtSecret={data.iterable.jwtSecret}
             >
               <PageLayout {...data}>{children}</PageLayout>
