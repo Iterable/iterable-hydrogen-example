@@ -3,6 +3,8 @@ import {Link} from 'react-router';
 import {useAside} from '~/components/Aside';
 import {CartLineItem} from '~/components/CartLineItem';
 import {CartSummary} from './CartSummary';
+import {useCartTracking, useCartAttributes} from '~/hooks/useCartTracking';
+import {useIterable} from '~/components/IterableProvider';
 
 /**
  * The main cart component that displays the cart items and summary.
@@ -13,6 +15,15 @@ export function CartMain({layout, cart: originalCart}) {
   // The useOptimisticCart hook applies pending actions to the cart
   // so the user immediately sees feedback when they modify the cart.
   const cart = useOptimisticCart(originalCart);
+
+  // Get customer email from Iterable context
+  const {customerEmail} = useIterable();
+
+  // Track cart updates with Iterable
+  useCartTracking(cart, customerEmail);
+
+  // Set cart attributes for campaign/template tracking
+  useCartAttributes();
 
   const linesCount = Boolean(cart?.lines?.nodes?.length || 0);
   const withDiscount =

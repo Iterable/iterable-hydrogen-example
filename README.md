@@ -1,87 +1,59 @@
-# Hydrogen template: Skeleton
+# Iterable Integration for Shopify Hydrogen
 
-Hydrogen is Shopify’s stack for headless commerce. Hydrogen is designed to dovetail with [Remix](https://remix.run/), Shopify’s full stack web framework. This template contains a **minimal setup** of components, queries and tooling to get started with Hydrogen.
+This repository demonstrates how to integrate a Shopify Hydrogen storefront with Iterable.
 
-[Check out Hydrogen docs](https://shopify.dev/custom-storefronts/hydrogen)
-[Get familiar with Remix](https://remix.run/docs/en/v1)
+## Overview
 
-## What's included
+This is a reference implementation for **non-traditional storefront** integrations where cart updates are tracked client-side using the [Iterable Web SDK](https://github.com/Iterable/iterable-web-sdk). For custom storefronts, cart updates are **not processed on the backend**, hence we are required to process them with the SDK. This also enables a more advanced integration with nuanced tracking.
 
-- Remix
-- Hydrogen
-- Oxygen
-- Vite
-- Shopify CLI
-- ESLint
-- Prettier
-- GraphQL generator
-- TypeScript and JavaScript flavors
-- Minimal setup of components and routes
+## Key Integration Points
 
-## Getting started
+### 1. Campaign Attribution Tracking
 
-**Requirements:**
+Parse attribution parameters from the URL on initial page load.
 
-- Node.js version 18.0.0 or higher
+#### Supported URL Parameter Formats
 
-```bash
-npm create @shopify/hydrogen@latest
+| Query Parameter     | Example                         |
+| ------------------- | ------------------------------- |
+| `iterable_campaign` | `?iterable_campaign=123456`     |
+| `utm_campaign`      | `?utm_campaign=campaign_123456` |
+| `iterable_template` | `?iterable_template=789012`     |
+
+#### Cart Attributes
+
+Update cart attributes so they can be read in `orders/*` and `checkouts/*` webhooks for subsequent attribution:
+
+```javascript
+// Required attribute format
+[
+  {
+    key: '_iterable_campaign_id',
+    value: '123456', // Campaign ID as string
+  },
+  {
+    key: '_iterable_template_id',
+    value: '789012', // Template ID as string
+  },
+];
 ```
 
-## Building for production
+### 2. SDK Initialization
 
-```bash
-npm run build
-```
+It is advisable to initialize the Iterable Web SDK with JWT authentication. Call `sdk.setEmail(customerEmail)` when a customer logs in to authenticate the SDK for that user. Read more on [how to use the SDK][sdk-usage].
 
-## Local development
+### 3. Cart Update Tracking
 
-```bash
-npm run dev
-```
+Implement [`updateCart`][update-cart] to send cart data to Iterable whenever the cart changes. This is required to receive cart updates in Iterable's user profiles.
 
-### ngrok
+For advanced tracking beyond cart updates (product views, purchases, etc.), explore additional SDK methods in the [Iterable Web SDK documentation][sdk-docs].
 
-You will need to run ngrok (public address proxy) in order for the Customer Account API to function properly. In order to access auth token, refer to "Integrations Team Vault" in 1password, note name is `ngrok auth token`
+## Resources
 
-```bash
-ngrok config add-authtoken $auth_token
-```
+- [Iterable Web SDK Documentation][sdk-docs]
+- [SDK Usage Guide][sdk-usage]
+- [updateCart API Reference][update-cart]
 
-Then, after running a local server, in parallel run
-
-```bash
-ngrok http --domain=ketogenetic-archaeological-jaylah.ngrok-free.dev 3000
-```
-
-You can access the store at <https://ketogenetic-archaeological-jaylah.ngrok-free.dev> now.
-
-## Setup for using Customer Account API (`/account` section)
-
-Follow step 1 and 2 of <https://shopify.dev/docs/custom-storefronts/building-with-the-customer-account-api/hydrogen#step-1-set-up-a-public-domain-for-local-development>
-
-Client ID should be set by
-
-```bash
-npx shopify hydrogen env pull
-```
-
-Read more at <https://shopify.dev/docs/storefronts/headless/hydrogen/getting-started>
-
-**Authorization endpoint**
-
-```
-https://shopify.com/authentication/86249668965/oauth/authorize
-```
-
-**Token endpoint**
-
-```
-https://shopify.com/authentication/86249668965/oauth/token
-```
-
-**Logout endpoint**
-
-```
-https://shopify.com/authentication/86249668965/logout
-```
+[sdk-docs]: https://github.com/Iterable/iterable-web-sdk
+[sdk-usage]: https://github.com/Iterable/iterable-web-sdk?tab=readme-ov-file#using-the-sdk
+[update-cart]: https://github.com/Iterable/iterable-web-sdk#updatecart
