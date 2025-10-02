@@ -102,22 +102,14 @@ export function getIterableSDK() {
 
 /**
  * Track cart update to Iterable
- * Based on cart_event.go and update_user_request.go patterns
  *
  * Important: Customer email is REQUIRED. We call setEmail to authenticate
  * the SDK as the customer before tracking their cart.
  *
  * @param {Object} cartData - Cart data from Shopify
  * @param {string} customerEmail - Customer email from authenticated session
- * @param {string} campaignId - Iterable campaign ID from URL params
- * @param {string} templateId - Iterable template ID from URL params
  */
-export async function trackCartUpdate(
-  cartData,
-  customerEmail,
-  campaignId,
-  templateId,
-) {
+export async function trackCartUpdate(cartData, customerEmail) {
   try {
     const sdk = getIterableSDK();
 
@@ -132,8 +124,6 @@ export async function trackCartUpdate(
     console.log('📦 Tracking cart update with Iterable...', {
       customerEmail,
       lineCount: cartData?.lines?.nodes?.length || 0,
-      campaignId: campaignId || 'none',
-      templateId: templateId || 'none',
     });
 
     // Set customer email in SDK (this generates JWT and authenticates)
@@ -175,15 +165,8 @@ export async function trackCartUpdate(
       };
     });
 
-    // Prepare payload with user data fields for campaign/template attribution
-    // SDK automatically adds user context from setEmail above
+    // Prepare payload with cart items
     const payload = {
-      user: {
-        dataFields: {
-          campaignId: campaignId ? parseInt(campaignId, 10) : undefined,
-          templateId: templateId ? parseInt(templateId, 10) : undefined,
-        },
-      },
       items: cartItems,
     };
 

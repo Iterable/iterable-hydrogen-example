@@ -120,13 +120,7 @@ export function IterableProvider({children, apiKey, jwtSecret, customerEmailProm
       const {trackCartUpdate: trackCart} = await import(
         '~/lib/iterable-sdk.js'
       );
-      // Pass customer email, campaign and template IDs from state
-      await trackCart(
-        cartData,
-        customerEmail,
-        campaignId,
-        templateId,
-      );
+      await trackCart(cartData, customerEmail);
     } catch (error) {
       console.error('Failed to track cart update:', error);
     }
