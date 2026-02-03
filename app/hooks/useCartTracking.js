@@ -61,7 +61,7 @@ export function useCartAttributes() {
       
       // Filter and log Iterable-specific attributes
       const iterableAttrs = fetcher.data.cart.attributes.filter(
-        (attr) => attr.key.startsWith('_iterable_')
+        (attr) => attr.key.startsWith('__iterable_')
       );
       
       if (iterableAttrs.length > 0) {
@@ -80,14 +80,14 @@ export function useCartAttributes() {
     
     if (campaignId) {
       attributes.push({
-        key: '_iterable_campaign_id',
+        key: '__iterable_campaign_id',
         value: campaignId,
       });
     }
     
     if (templateId) {
       attributes.push({
-        key: '_iterable_template_id', 
+        key: '__iterable_template_id', 
         value: templateId,
       });
     }

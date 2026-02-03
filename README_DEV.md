@@ -31,11 +31,11 @@ Do the following to test cart attributes:
 ```
     "note_attributes": [
         {
-            "name": "_iterable_campaign_id",
+            "name": "__iterable_campaign_id",
             "value": "1"
         },
         {
-            "name": "_iterable_template_id",
+            "name": "__iterable_template_id",
             "value": "2"
         }
     ],
