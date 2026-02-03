@@ -28,11 +28,11 @@ Update cart attributes so they can be read in `orders/*` and `checkouts/*` webho
 // Required attribute format
 [
   {
-    key: '_iterable_campaign_id',
+    key: '__iterable_campaign_id',
     value: '123456', // Campaign ID as string
   },
   {
-    key: '_iterable_template_id',
+    key: '__iterable_template_id',
     value: '789012', // Template ID as string
   },
 ];
